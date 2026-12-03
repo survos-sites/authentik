@@ -1,8 +1,8 @@
 # authentik — Survos identity provider (Dockerfile-driven Dokku app)
 
 Self-hosted [authentik](https://goauthentik.io), the OpenID Connect provider for
-centralized login across the Survos sites. First relying party: **zm**
-(recordia.org) through Symfony 8.2's `oidc_login` authenticator.
+centralized login across the Survos sites. Relying parties: **zm**
+(recordia.org) and **kpa** (kpa.survos.com), through Symfony 8.2's `oidc_login` authenticator.
 
 **Live:** https://auth.survos.com (Dokku app `authentik` on fsn1).
 
@@ -53,6 +53,8 @@ AUTHENTIK_BOOTSTRAP_EMAIL         first boot only — akadmin
 AUTHENTIK_BOOTSTRAP_PASSWORD      first boot only — akadmin
 ZM_OIDC_CLIENT_SECRET             = zm prod OIDC_CLIENT_SECRET
 ZM_DEV_OIDC_CLIENT_SECRET         = zm local OIDC_CLIENT_SECRET (.env.local)
+KPA_OIDC_CLIENT_SECRET            = kpa prod OIDC_CLIENT_SECRET
+KPA_DEV_OIDC_CLIENT_SECRET        = kpa local OIDC_CLIENT_SECRET (.env.local)
 ```
 
 Read names with `ssh fsn1 config:keys authentik`; `config:show` prints the values.
