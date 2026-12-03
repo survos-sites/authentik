@@ -17,10 +17,16 @@ FROM ghcr.io/goauthentik/server:2026.8.3
 # AUTHENTIK_POSTGRESQL__PASSWORD is the only secret part and comes from config.
 # Since 2025.10 authentik keeps sessions, cache and the task queue in Postgres
 # too — there is no Redis to run.
+# Production overrides HOST/USER/PASSWORD in Dokku config: since 2026-12-03 the database is on the
+# shared Postgres 19 server (fsn1-services). The PG 18 server (survos_pg) has been removed.
 ENV AUTHENTIK_POSTGRESQL__HOST=host.docker.internal \
     AUTHENTIK_POSTGRESQL__PORT=5432 \
     AUTHENTIK_POSTGRESQL__NAME=authentik \
     AUTHENTIK_POSTGRESQL__USER=authentik
+
+# Finished background tasks (and their logs, authentik_tasks_tasklog) are purged after 3 days instead
+# of the default 30; they had grown to ~110 MB of the database's ~120 MB.
+ENV AUTHENTIK_WORKER__TASK_EXPIRATION=days=3
 
 # Outbound mail (password recovery, verification) through the same Brevo relay
 # as mattermost. AUTHENTIK_EMAIL__PASSWORD is the secret (Brevo SMTP key).
