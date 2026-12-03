@@ -54,7 +54,6 @@ AUTHENTIK_BOOTSTRAP_PASSWORD      first boot only — akadmin
 ZM_OIDC_CLIENT_SECRET             = zm prod OIDC_CLIENT_SECRET
 ZM_DEV_OIDC_CLIENT_SECRET         = zm local OIDC_CLIENT_SECRET (.env.local)
 KPA_OIDC_CLIENT_SECRET            = kpa prod OIDC_CLIENT_SECRET
-KPA_DEV_OIDC_CLIENT_SECRET        = kpa local OIDC_CLIENT_SECRET (.env.local)
 ```
 
 Read names with `ssh fsn1 config:keys authentik`; `config:show` prints the values.
@@ -106,10 +105,18 @@ ssh $H letsencrypt:enable authentik
 `auth.survos.com` rides the `*.survos.com` Cloudflare wildcard — no DNS record of
 its own.
 
+### Local development: the shared `survos-dev` client
+
+Every site in local dev (`https://*.wip`, `https://<machine>-<app>.survos.org`) logs
+in through one **public** client, `survos-dev` (`blueprints/survos-dev.yaml`): no
+secret, PKCE S256, RS256 ID tokens. survos/auth-bundle points `survos_auth.oidc` at it
+by default in dev and test, so a new site needs only its production client here.
+(zm still has its own `zm-dev`.)
+
 ### Relying party settings (any app)
 
 ```
 provider_uri   https://auth.survos.com/application/o/<app>/
-client_id      <app>        (or <app>-dev locally)
+client_id      <app>        (locally: survos-dev, issuer .../application/o/survos-dev/)
 check_path     /oidc/callback
 ```
