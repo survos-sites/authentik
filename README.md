@@ -48,13 +48,19 @@ signs ID tokens HS256 with the client secret, and Symfony refuses HMAC ID tokens
 ```
 AUTHENTIK_SECRET_KEY              never change after first boot
 AUTHENTIK_POSTGRESQL__PASSWORD    survos_pg `authentik` role (owns db `authentik`)
-AUTHENTIK_EMAIL__PASSWORD         Brevo SMTP key (same as mattermost)
+AUTHENTIK_EMAIL__PASSWORD         Brevo SMTP key for Museado mail
 AUTHENTIK_BOOTSTRAP_EMAIL         first boot only — akadmin
 AUTHENTIK_BOOTSTRAP_PASSWORD      first boot only — akadmin
 ZM_OIDC_CLIENT_SECRET             = zm prod OIDC_CLIENT_SECRET
 ZM_DEV_OIDC_CLIENT_SECRET         = zm local OIDC_CLIENT_SECRET (.env.local)
 KPA_OIDC_CLIENT_SECRET            = kpa prod OIDC_CLIENT_SECRET
 ```
+
+Museado sign-in links to the `museado-password-recovery` flow. Email reset links
+expire after 30 minutes. Recovery uses the existing MFA and password-change
+stages. Production sends through Brevo on port 587 with STARTTLS. The relay
+credential used at rollout was verified against the VD deployment. Update
+`AUTHENTIK_EMAIL__PASSWORD` in the Authentik app when that credential rotates.
 
 Read names with `ssh fsn1 config:keys authentik`; `config:show` prints the values.
 A copy of what was generated at setup lives in `.env.prod.local` (gitignored).
