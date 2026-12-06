@@ -4,13 +4,8 @@ version: 1
 metadata:
   name: Survos — common
 entries:
-  # authentik's stock `email` mapping always says email_verified: false, since
-  # it keeps no per-user verified flag. Ours vouches for the address: users
-  # here are created by an admin (no self-enrollment flow exists). Relying
-  # parties link a pre-existing local account by email ONLY when this is true.
-  # ⚠️ Adding self-enrollment without an email-verification stage makes this a
-  # lie, and lets anyone claim an existing account in every app — fix the
-  # expression before enabling one.
+  # Admin-provisioned accounts keep their existing verified-email mapping.
+  # Self-enrollment binds the claim to the address used by the activation stage.
   - model: authentik_providers_oauth2.scopemapping
     id: survos-email
     identifiers:
@@ -20,7 +15,11 @@ entries:
       scope_name: email
       description: "Email address"
       expression: |
+        address = request.user.email
+        verified = bool(address)
+        if request.user.path == "museado/readers":
+            verified = request.user.is_active and bool(address) and address == request.user.attributes.get("museado_enrollment_email")
         return {
             "email": request.user.email,
-            "email_verified": bool(request.user.email),
+            "email_verified": verified,
         }

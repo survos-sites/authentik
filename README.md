@@ -4,7 +4,7 @@ Self-hosted [authentik](https://goauthentik.io), the OpenID Connect provider for
 centralized login across the Survos sites. Relying parties: **zm**
 (recordia.org) and **kpa** (kpa.survos.com), through Symfony 8.2's `oidc_login` authenticator.
 
-**Live:** https://auth.survos.com (Dokku app `authentik` on fsn1).
+**Live:** https://auth.museado.org (existing clients may use https://auth.survos.com) (Dokku app `authentik` on fsn1).
 
 ## Versions (pinned)
 
@@ -89,7 +89,7 @@ ssh $H config:set --no-restart authentik \
   AUTHENTIK_SECRET_KEY=... AUTHENTIK_POSTGRESQL__PASSWORD=... AUTHENTIK_EMAIL__PASSWORD=... \
   AUTHENTIK_BOOTSTRAP_EMAIL=tac@survos.com AUTHENTIK_BOOTSTRAP_PASSWORD=... \
   ZM_OIDC_CLIENT_SECRET=... ZM_DEV_OIDC_CLIENT_SECRET=...
-ssh $H domains:set authentik auth.survos.com
+ssh $H domains:set authentik auth.survos.com auth.museado.org
 ssh $H ports:set   authentik http:80:9000
 ssh $H storage:ensure-directory authentik
 ssh $H storage:mount authentik /var/lib/dokku/data/storage/authentik:/data   # media, certs
@@ -116,7 +116,16 @@ by default in dev and test, so a new site needs only its production client here.
 ### Relying party settings (any app)
 
 ```
-provider_uri   https://auth.survos.com/application/o/<app>/
+provider_uri   https://auth.museado.org/application/o/<app>/
 client_id      <app>        (locally: survos-dev, issuer .../application/o/survos-dev/)
 check_path     /oidc/callback
 ```
+
+
+## Museado reader registration
+
+The shared login links to `recordia-enrollment`. New readers enter their email,
+verify it through a time-limited Authentik message, and set a password. Accounts
+start inactive in `museado/readers` with no collection administrator role.
+The OIDC email mapping for these readers compares their current address with the
+enrollment address. Each relying party owns its application session and access rules.

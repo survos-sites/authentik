@@ -1,0 +1,95 @@
+version: 1
+metadata:
+  name: Museado — verified reader enrollment
+entries:
+  - model: authentik_blueprints.metaapplyblueprint
+    attrs:
+      identifiers: { path: survos/_common.yaml }
+      required: true
+  - model: authentik_flows.flow
+    id: flow
+    identifiers: { slug: recordia-enrollment }
+    attrs:
+      name: Museado reader registration
+      title: Create your Museado account
+      designation: enrollment
+      authentication: require_unauthenticated
+
+  - model: authentik_stages_prompt.prompt
+    id: email
+    identifiers: { name: museado-registration-email }
+    attrs: { field_key: email, label: Email address, type: email, required: true, order: 0 }
+  - model: authentik_policies_expression.expressionpolicy
+    id: identity
+    identifiers: { name: museado-registration-identity }
+    attrs:
+      expression: |
+        from authentik.core.models import User
+        from django.db.models import Q
+        data = request.context["prompt_data"]
+        address = data["email"].strip().lower()
+        if User.objects.filter(Q(username__iexact=address) | Q(email__iexact=address)).exists():
+            ak_message("Unable to register this address. Try signing in or contact the site team.")
+            return False
+        data["email"] = address
+        data["username"] = address
+        data["attributes.museado_enrollment_email"] = address
+        return True
+  - model: authentik_stages_prompt.promptstage
+    id: identify
+    identifiers: { name: museado-registration-address }
+    attrs:
+      fields: [!KeyOf email]
+      validation_policies: [!KeyOf identity]
+  - model: authentik_stages_user_write.userwritestage
+    id: create
+    identifiers: { name: museado-registration-pending }
+    attrs:
+      create_users_as_inactive: true
+      user_creation_mode: always_create
+      user_type: external
+      user_path_template: museado/readers
+  - model: authentik_stages_email.emailstage
+    id: verify
+    identifiers: { name: museado-registration-verify }
+    attrs:
+      use_global_settings: true
+      template: email/account_confirmation.html
+      subject: Verify your Museado email address
+      activate_user_on_success: true
+      token_expiry: minutes=30
+  - model: authentik_stages_prompt.promptstage
+    id: password
+    identifiers: { name: museado-registration-password }
+    attrs:
+      fields:
+        - !Find [authentik_stages_prompt.prompt, [name, default-password-change-field-password]]
+        - !Find [authentik_stages_prompt.prompt, [name, default-password-change-field-password-repeat]]
+      validation_policies:
+        - !Find [authentik_policies_password.passwordpolicy, [name, default-password-change-password-policy]]
+  - model: authentik_stages_user_write.userwritestage
+    id: finish
+    identifiers: { name: museado-registration-set-password }
+    attrs: { user_creation_mode: never_create }
+  - model: authentik_stages_user_login.userloginstage
+    id: login
+    identifiers: { name: museado-registration-login }
+
+  - model: authentik_flows.flowstagebinding
+    identifiers: { target: !KeyOf flow, stage: !KeyOf identify, order: 10 }
+  - model: authentik_flows.flowstagebinding
+    identifiers: { target: !KeyOf flow, stage: !KeyOf create, order: 20 }
+  - model: authentik_flows.flowstagebinding
+    identifiers: { target: !KeyOf flow, stage: !KeyOf verify, order: 30 }
+  - model: authentik_flows.flowstagebinding
+    identifiers: { target: !KeyOf flow, stage: !KeyOf password, order: 40 }
+  - model: authentik_flows.flowstagebinding
+    identifiers: { target: !KeyOf flow, stage: !KeyOf finish, order: 50 }
+  - model: authentik_flows.flowstagebinding
+    identifiers: { target: !KeyOf flow, stage: !KeyOf login, order: 60 }
+
+  - model: authentik_stages_identification.identificationstage
+    identifiers: { name: default-authentication-identification }
+    attrs:
+      user_fields: [email, username]
+      enrollment_flow: !KeyOf flow
