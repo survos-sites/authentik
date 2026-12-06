@@ -58,4 +58,5 @@ entries:
   - model: authentik_stages_identification.identificationstage
     identifiers: { name: default-authentication-identification }
     attrs:
+      user_fields: [email, username]
       recovery_flow: !KeyOf recovery
