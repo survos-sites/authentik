@@ -31,10 +31,10 @@ ENV AUTHENTIK_WORKER__TASK_EXPIRATION=days=3
 # Outbound mail (password recovery, verification) through the same Brevo relay
 # as mattermost. AUTHENTIK_EMAIL__PASSWORD is the secret (Brevo SMTP key).
 ENV AUTHENTIK_EMAIL__HOST=smtp-relay.brevo.com \
-    AUTHENTIK_EMAIL__PORT=465 \
+    AUTHENTIK_EMAIL__PORT=587 \
     AUTHENTIK_EMAIL__USERNAME=tacman@gmail.com \
-    AUTHENTIK_EMAIL__USE_SSL=true \
-    AUTHENTIK_EMAIL__USE_TLS=false \
+    AUTHENTIK_EMAIL__USE_SSL=false \
+    AUTHENTIK_EMAIL__USE_TLS=true \
     AUTHENTIK_EMAIL__FROM="Museado Login <tacman@gmail.com>"
 
 ENV AUTHENTIK_LOG_LEVEL=info \
