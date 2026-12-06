@@ -1,0 +1,61 @@
+version: 1
+metadata:
+  name: Museado — password recovery
+entries:
+  - model: authentik_flows.flow
+    id: recovery
+    identifiers: { slug: museado-password-recovery }
+    attrs:
+      name: Museado password recovery
+      title: Reset your password
+      designation: recovery
+      authentication: require_unauthenticated
+
+  - model: authentik_stages_identification.identificationstage
+    id: identify
+    identifiers: { name: museado-recovery-identification }
+    attrs:
+      user_fields: [email, username]
+      pretend_user_exists: true
+      show_matched_user: false
+  - model: authentik_stages_email.emailstage
+    id: email
+    identifiers: { name: museado-recovery-email }
+    attrs:
+      use_global_settings: true
+      template: email/password_reset.html
+      subject: Reset your Museado password
+      token_expiry: minutes=30
+      activate_user_on_success: false
+      recovery_max_attempts: 5
+      recovery_cache_timeout: minutes=5
+
+  - model: authentik_flows.flowstagebinding
+    identifiers: { target: !KeyOf recovery, stage: !KeyOf identify, order: 10 }
+  - model: authentik_flows.flowstagebinding
+    identifiers: { target: !KeyOf recovery, stage: !KeyOf email, order: 20 }
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf recovery
+      stage: !Find [authentik_stages_authenticator_validate.authenticatorvalidatestage, [name, default-authentication-mfa-validation]]
+      order: 30
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf recovery
+      stage: !Find [authentik_stages_prompt.promptstage, [name, default-password-change-prompt]]
+      order: 40
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf recovery
+      stage: !Find [authentik_stages_user_write.userwritestage, [name, default-password-change-write]]
+      order: 50
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf recovery
+      stage: !Find [authentik_stages_user_login.userloginstage, [name, default-authentication-login]]
+      order: 60
+
+  - model: authentik_stages_identification.identificationstage
+    identifiers: { name: default-authentication-identification }
+    attrs:
+      recovery_flow: !KeyOf recovery
