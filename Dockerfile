@@ -35,7 +35,7 @@ ENV AUTHENTIK_EMAIL__HOST=smtp-relay.brevo.com \
     AUTHENTIK_EMAIL__USERNAME=tacman@gmail.com \
     AUTHENTIK_EMAIL__USE_SSL=false \
     AUTHENTIK_EMAIL__USE_TLS=true \
-    AUTHENTIK_EMAIL__FROM="Museado Login <tacman@gmail.com>"
+    AUTHENTIK_EMAIL__FROM="Museado Login <login@museado.org>"
 
 ENV AUTHENTIK_LOG_LEVEL=info \
     AUTHENTIK_ERROR_REPORTING__ENABLED=false \
