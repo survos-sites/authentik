@@ -22,6 +22,9 @@ entries:
       client_id: recordia-corr
       redirect_uris:
         - matching_mode: strict
+          url: https://recordia.org/oidc/callback
+          redirect_uri_type: authorization
+        - matching_mode: strict
           url: https://nabolom-corr.recordia.org/oidc/callback
           redirect_uri_type: authorization
       property_mappings:
